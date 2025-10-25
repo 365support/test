@@ -9,12 +9,14 @@ import PhraseInput from "@/components/PhraseInput";
 
 export default function Home() {
   const [phraseCount, setPhraseCount] = useState<number>(3);
+  const [inputValue, setInputValue] = useState<string>("3");
   const [phrases, setPhrases] = useState<string[]>(Array(3).fill(""));
   const { toast } = useToast();
 
-  const handlePhraseCountChange = (count: number) => {
+  const updatePhraseCount = (count: number) => {
     const validCount = Math.max(1, Math.min(50, count));
     setPhraseCount(validCount);
+    setInputValue(String(validCount));
     
     const newPhrases = Array(validCount).fill("");
     phrases.forEach((phrase, index) => {
@@ -23,6 +25,25 @@ export default function Home() {
       }
     });
     setPhrases(newPhrases);
+  };
+
+  const handleInputChange = (value: string) => {
+    setInputValue(value);
+    const num = parseInt(value, 10);
+    if (!isNaN(num) && num >= 1 && num <= 50) {
+      updatePhraseCount(num);
+    }
+  };
+
+  const handleInputBlur = () => {
+    const num = parseInt(inputValue, 10);
+    if (isNaN(num) || num < 1) {
+      setInputValue("1");
+      updatePhraseCount(1);
+    } else if (num > 50) {
+      setInputValue("50");
+      updatePhraseCount(50);
+    }
   };
 
   const handlePhraseChange = (index: number, value: string) => {
@@ -94,13 +115,14 @@ export default function Home() {
               <div className="flex gap-3 items-center">
                 <Input
                   id="phrase-count"
-                  type="number"
-                  min={1}
-                  max={50}
-                  value={phraseCount}
-                  onChange={(e) => handlePhraseCountChange(Number(e.target.value))}
+                  type="text"
+                  inputMode="numeric"
+                  value={inputValue}
+                  onChange={(e) => handleInputChange(e.target.value)}
+                  onBlur={handleInputBlur}
                   className="max-w-[120px] text-base"
                   data-testid="input-count"
+                  placeholder="1-50"
                 />
                 <span className="text-sm text-muted-foreground">
                   최대 50개까지 설정 가능
